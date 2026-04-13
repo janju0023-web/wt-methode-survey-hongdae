@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WT Methode Survey — Hongdae</title>
+<style>
+  :root {
+    --forest:      #2E5E4E;
+    --forest-dark: #1e3f34;
+    --forest-light:#3d7a65;
+    --sage:        #8FB5A4;
+    --sage-lt:     #cce0d8;
+    --sage-bg:     #edf5f1;
+    --cream:       #F7F3EE;
+    --cream2:      #EDE7DF;
+    --gold:        #B89A6A;
+    --ink:         #1a2e27;
+    --muted:       #5a7a6e;
+    --error:       #c0392b;
+    --error-bg:    #fdf0ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI','Helvetica Neue',Arial,sans-serif; background: var(--cream); min-height: 100vh; padding: 36px 16px 60px; color: var(--ink); }
+  .container { max-width: 640px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 36px; padding: 36px 24px 28px; background: var(--forest); border-radius: 20px; position: relative; overflow: hidden; }
+  .header::before { content:''; position:absolute; top:-30px; right:-30px; width:130px; height:130px; border-radius:50%; background:var(--forest-light); opacity:.25; }
+  .header::after  { content:''; position:absolute; bottom:-20px; left:-20px; width:90px; height:90px; border-radius:50%; background:var(--gold); opacity:.18; }
+  .header .logo { font-size:13px; font-weight:700; letter-spacing:4px; color:var(--sage-lt); margin-bottom:6px; text-transform:uppercase; }
+  .header .branch { font-size:11px; font-weight:600; letter-spacing:2px; color:var(--gold); margin-bottom:10px; text-transform:uppercase; }
+  .header h1 { font-size:22px; font-weight:700; color:#fff; margin-bottom:8px; line-height:1.3; }
+  .header p { font-size:13px; color:var(--sage-lt); opacity:.85; }
+  .prog-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .prog-label { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.5px; }
+  .progress-bar { background:var(--cream2); border-radius:99px; height:5px; margin-bottom:28px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--forest); border-radius:99px; transition:width .45s ease; }
+  .card { background:#fff; border-radius:18px; padding:28px 24px; margin-bottom:14px; border:1.5px solid var(--cream2); }
+  .section-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--forest); margin-bottom:22px; display:flex; align-items:center; gap:8px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--sage-bg); }
+  .q-block { margin-bottom:26px; }
+  .q-block:last-child { margin-bottom:0; }
+  .q-label { font-size:15px; font-weight:600; color:var(--ink); margin-bottom:4px; line-height:1.5; }
+  .q-label em { color:var(--forest); font-style:normal; }
+  .req-badge { font-size:11px; color:var(--forest); font-weight:600; margin-bottom:10px; display:block; }
+  .options { display:flex; flex-direction:column; gap:7px; }
+  .opt { display:flex; align-items:center; gap:10px; padding:11px 14px; border:1.5px solid var(--cream2); border-radius:11px; cursor:pointer; transition:all .18s; font-size:14px; color:var(--ink); background:#fff; }
+  .opt:hover { border-color:var(--sage); background:var(--sage-bg); }
+  .opt input { accent-color:var(--forest); width:16px; height:16px; flex-shrink:0; }
+  .opt.selected { border-color:var(--forest); background:var(--sage-bg); font-weight:600; color:var(--forest-dark); }
+  .options-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .options-row .opt { flex:1; min-width:120px; justify-content:center; }
+  .sub-input { margin-top:7px; display:none; }
+  .sub-input input { width:100%; border:1.5px solid var(--sage); border-radius:9px; padding:9px 13px; font-size:13px; font-family:inherit; outline:none; transition:border .18s; color:var(--ink); background:var(--sage-bg); }
+  .sub-input input:focus { border-color:var(--forest); }
+  .sub-input.show { display:block; }
+  .stars { display:flex; gap:4px; }
+  .star { cursor:pointer; user-select:none; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .s-icon { font-size:32px; display:block; transition:color .12s, transform .12s; color:var(--cream2); }
+  .star:hover .s-icon, .star.active .s-icon { color:var(--gold); transform:scale(1.12); }
+  .s-label { font-size:10px; font-weight:600; letter-spacing:.5px; color:transparent; white-space:nowrap; text-transform:uppercase; }
+  .star.active:last-child .s-label { color:var(--gold); }
+  .star-ends { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:2px; }
+  textarea { width:100%; border:1.5px solid var(--cream2); border-radius:11px; padding:12px 14px; font-size:14px; font-family:inherit; resize:vertical; min-height:95px; outline:none; transition:border .18s; color:var(--ink); }
+  textarea:focus { border-color:var(--forest); }
+  .btn-row { display:flex; gap:10px; margin-top:6px; }
+  .btn { flex:1; padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; transition:all .18s; font-family:inherit; }
+  .btn-prev { background:var(--cream2); color:var(--forest-dark); }
+  .btn-prev:hover { background:var(--sage-lt); }
+  .btn-next { background:var(--forest); color:#fff; }
+  .btn-next:hover { background:var(--forest-dark); }
+  .err-msg { display:none; font-size:12px; color:var(--error); margin-top:7px; padding:8px 12px; background:var(--error-bg); border-radius:8px; border-left:3px solid var(--error); }
+  .err-msg.show { display:block; }
+  .thank-you { text-align:center; padding:36px 16px 12px; }
+  .ty-icon { width:64px; height:64px; background:var(--sage-bg); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .ty-icon svg { width:32px; height:32px; }
+  .thank-you h2 { font-size:24px; font-weight:700; color:var(--forest-dark); margin-bottom:12px; }
+  .thank-you p { font-size:15px; color:var(--muted); line-height:1.75; }
+  .sign { display:inline-block; margin-top:18px; padding:10px 24px; background:var(--forest); color:#fff; border-radius:99px; font-size:13px; font-weight:600; letter-spacing:1px; }
+  .review-banner { margin-top:28px; background:var(--forest); border-radius:16px; padding:24px 20px; text-align:center; }
+  .review-banner p { font-size:13px; color:var(--sage-lt); margin-bottom:14px; line-height:1.6; }
+  .review-banner strong { color:#fff; display:block; font-size:16px; margin-bottom:6px; }
+  .review-btn { display:inline-flex; align-items:center; gap:10px; background:#fff; color:var(--forest-dark); border:none; border-radius:12px; padding:13px 22px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .18s; text-decoration:none; }
+  .review-btn:hover { background:var(--sage-lt); }
+  .review-btn .g-icon { width:20px; height:20px; flex-shrink:0; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">WT Methode</div>
+    <div class="branch">✦ Hongdae Branch ✦</div>
+    <h1>Share Your Experience With Us</h1>
+    <p>This survey is completely <strong style="color:#fff;">anonymous</strong> — your identity will never be revealed.<br>
+    We kindly ask for your honest thoughts, however big or small.<br>
+    <span style="opacity:.8;font-size:12px;">Less than 3 minutes &nbsp;·&nbsp; Every answer helps us grow</span></p>
+  </div>
+
+  <div class="prog-row">
+    <span class="prog-label" id="stepLabel">STEP 1 OF 4</span>
+    <span class="prog-label" id="pctLabel">25%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:25%"></div></div>
+
+  <!-- STEP 1 -->
+  <div class="step" id="step1">
+    <div class="card">
+      <div class="section-title">Your visit</div>
+      <div class="q-block">
+        <div class="q-label">Q1. Is this your <em>first visit</em> to WT Methode?</div>
+        <span class="req-badge">* Required</span>
+        <div class="options-row options">
+          <label class="opt"><input type="radio" name="firstVisit" value="Yes, first time"> Yes, first time!</label>
+          <label class="opt"><input type="radio" name="firstVisit" value="Returning"> No, I'm returning</label>
+        </div>
+        <div class="err-msg" id="err-firstVisit">Please select an option to continue.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q2. What brought you in today? <span style="font-weight:400;color:var(--muted);font-size:13px;">(Select all that apply)</span></div>
+        <span class="req-badge">* Required — choose at least one</span>
+        <div class="options">
+          <label class="opt"><input type="checkbox" name="purpose" value="Hair loss care"> Hair loss care</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Scalp care"> Scalp care</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Hair care"> Hair care</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Grey hair care"> Grey hair care</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Head spa"> Head spa</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Scalp diagnosis & consultation"> Scalp check (diagnosis &amp; consultation)</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Product purchase"> Product purchase</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Friend referral"> Friend's referral</label>
+          <label class="opt"><input type="checkbox" name="purpose" value="Other (purpose)"> Other</label>
+          <div class="sub-input" id="purposeOtherSub">
+            <input type="text" id="purposeOtherText" placeholder="Please describe your visit purpose *">
+          </div>
+        </div>
+        <div class="err-msg" id="err-purpose">Please select at least one option.</div>
+        <div class="err-msg" id="err-purposeOther">Please describe your "Other" reason.</div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-next" onclick="nextStep(1)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step hidden" id="step2">
+    <div class="card">
+      <div class="section-title">Service satisfaction</div>
+      <div class="q-block">
+        <div class="q-label">Q3. How would you rate your <em>overall experience</em>?</div>
+        <span class="req-badge">* Required</span>
+        <div class="stars" id="stars-overall">
+          <span class="star" data-group="overall" data-val="1"><span class="s-icon">★</span></span>
+          <span class="star" data-group="overall" data-val="2"><span class="s-icon">★</span></span>
+          <span class="star" data-group="overall" data-val="3"><span class="s-icon">★</span></span>
+          <span class="star" data-group="overall" data-val="4"><span class="s-icon">★</span></span>
+          <span class="star" data-group="overall" data-val="5"><span class="s-icon">★</span><span class="s-label">Excellent</span></span>
+        </div>
+        <div class="star-ends"><span>Poor</span></div>
+        <div class="err-msg" id="err-overall">Please give a star rating.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q4. How was our <em>team's friendliness</em>?</div>
+        <span class="req-badge">* Required</span>
+        <div class="stars" id="stars-staff">
+          <span class="star" data-group="staff" data-val="1"><span class="s-icon">★</span></span>
+          <span class="star" data-group="staff" data-val="2"><span class="s-icon">★</span></span>
+          <span class="star" data-group="staff" data-val="3"><span class="s-icon">★</span></span>
+          <span class="star" data-group="staff" data-val="4"><span class="s-icon">★</span></span>
+          <span class="star" data-group="staff" data-val="5"><span class="s-icon">★</span><span class="s-label">Excellent</span></span>
+        </div>
+        <div class="star-ends"><span>Poor</span></div>
+        <div class="err-msg" id="err-staff">Please give a star rating.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q5. How satisfied were you with our <em>facilities</em>?</div>
+        <span class="req-badge">* Required</span>
+        <div class="stars" id="stars-facility">
+          <span class="star" data-group="facility" data-val="1"><span class="s-icon">★</span></span>
+          <span class="star" data-group="facility" data-val="2"><span class="s-icon">★</span></span>
+          <span class="star" data-group="facility" data-val="3"><span class="s-icon">★</span></span>
+          <span class="star" data-group="facility" data-val="4"><span class="s-icon">★</span></span>
+          <span class="star" data-group="facility" data-val="5"><span class="s-icon">★</span><span class="s-label">Excellent</span></span>
+        </div>
+        <div class="star-ends"><span>Poor</span></div>
+        <div class="err-msg" id="err-facility">Please give a star rating.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q6. Was it <em>good value for money</em>?</div>
+        <span class="req-badge">* Required</span>
+        <div class="stars" id="stars-value">
+          <span class="star" data-group="value" data-val="1"><span class="s-icon">★</span></span>
+          <span class="star" data-group="value" data-val="2"><span class="s-icon">★</span></span>
+          <span class="star" data-group="value" data-val="3"><span class="s-icon">★</span></span>
+          <span class="star" data-group="value" data-val="4"><span class="s-icon">★</span></span>
+          <span class="star" data-group="value" data-val="5"><span class="s-icon">★</span><span class="s-label">Excellent</span></span>
+        </div>
+        <div class="star-ends"><span>Poor</span></div>
+        <div class="err-msg" id="err-value">Please give a star rating.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-prev" onclick="prevStep(2)">← Back</button>
+      <button class="btn btn-next" onclick="nextStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step hidden" id="step3">
+    <div class="card">
+      <div class="section-title">How you found us</div>
+      <div class="q-block">
+        <div class="q-label">Q7. <em>How did you hear</em> about WT Methode? <span style="font-weight:400;color:var(--muted);font-size:13px;">(Select all that apply)</span></div>
+        <span class="req-badge">* Required — choose at least one</span>
+        <div class="options">
+          <label class="opt"><input type="checkbox" name="channel" value="SNS"> Social media</label>
+          <div class="sub-input" id="snsSub">
+            <input type="text" id="snsText" placeholder="Which platform? (e.g. Instagram, TikTok, YouTube) *">
+          </div>
+          <label class="opt"><input type="checkbox" name="channel" value="Friend / family"> Friend or family</label>
+          <label class="opt"><input type="checkbox" name="channel" value="Search engine"> Google / search engine</label>
+          <label class="opt"><input type="checkbox" name="channel" value="Community / review"> Community or review site</label>
+          <div class="sub-input" id="commSub">
+            <input type="text" id="commText" placeholder="Which site or community? *">
+          </div>
+          <label class="opt"><input type="checkbox" name="channel" value="Other (channel)"> Other</label>
+          <div class="sub-input" id="channelOtherSub">
+            <input type="text" id="channelOtherText" placeholder="Please tell us how you found us *">
+          </div>
+        </div>
+        <div class="err-msg" id="err-channel">Please select at least one option.</div>
+        <div class="err-msg" id="err-channelDetail">Please fill in the detail field above.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q8. <em>Would you recommend</em> WT Methode to someone you know?</div>
+        <span class="req-badge">* Required</span>
+        <div class="options">
+          <label class="opt"><input type="radio" name="nps" value="Yes"> 👍 Yes, absolutely!</label>
+          <label class="opt"><input type="radio" name="nps" value="No"> 👎 No, I wouldn't</label>
+          <div class="sub-input" id="noReasonSub">
+            <input type="text" id="noReasonText" placeholder="We're sorry to hear that. Could you tell us why? *">
+          </div>
+          <label class="opt"><input type="radio" name="nps" value="Not sure"> 🤔 Not sure</label>
+        </div>
+        <div class="err-msg" id="err-nps">Please select an option.</div>
+        <div class="err-msg" id="err-noReason">Please tell us why you wouldn't recommend us.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-prev" onclick="prevStep(3)">← Back</button>
+      <button class="btn btn-next" onclick="nextStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step hidden" id="step4">
+    <div class="card">
+      <div class="section-title">Your thoughts</div>
+      <div class="q-block">
+        <div class="q-label">Q9. What did you <em>enjoy most</em> about your visit?</div>
+        <span class="req-badge">* Required</span>
+        <textarea id="loveMost" placeholder="e.g. The team made me feel so welcome and the atmosphere was wonderfully calm."></textarea>
+        <div class="err-msg" id="err-loveMost">Please share what you enjoyed.</div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q10. Any suggestions for <em>improvement</em>?</div>
+        <span class="req-badge">* Required</span>
+        <textarea id="improve" placeholder="No idea is too small — we read every single response."></textarea>
+        <div class="err-msg" id="err-improve">Please share any suggestions.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-prev" onclick="prevStep(4)">← Back</button>
+      <button class="btn btn-next" onclick="submitSurvey()">Submit feedback</button>
+    </div>
+  </div>
+
+  <!-- Thank You -->
+  <div class="step hidden" id="stepDone">
+    <div class="card thank-you">
+      <div class="ty-icon">
+        <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#2E5E4E" opacity=".15"/><path d="M9 17l5 5 9-10" stroke="#2E5E4E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Thank you for your feedback!</h2>
+      <p>Your insights help us deliver a better experience<br>for every guest who walks through our door.<br><br>We truly appreciate you taking the time.</p>
+      <span class="sign">WT METHODE</span>
+      <div class="review-banner">
+        <strong>Loved your visit? Tell the world!</strong>
+        <p>Your Google review helps other guests discover WT Methode Hongdae and supports our small team.</p>
+        <a class="review-btn" href="https://share.google/NJ6THuLhrOrHh4TH1" target="_blank" rel="noopener">
+          <svg class="g-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Leave a Google Review
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyCtTL9T-33qGh33aU1xrZPAju3Y7ztmD_hZ8_R7jCatz7WwUDKMMnnADjOgs3lnGT-Xg/exec';
+  const starRatings = { overall:0, staff:0, facility:0, value:0 };
+
+  document.querySelectorAll('.star').forEach(s => {
+    s.addEventListener('click', () => { starRatings[s.dataset.group]=parseInt(s.dataset.val); updateStars(s.dataset.group); hideErr('err-'+s.dataset.group); });
+    s.addEventListener('mouseover', () => {
+      const g=s.dataset.group, hv=parseInt(s.dataset.val);
+      document.querySelectorAll(`.star[data-group="${g}"]`).forEach(x => x.querySelector('.s-icon').style.color = parseInt(x.dataset.val)<=hv?'var(--gold)':'var(--cream2)');
+    });
+    s.closest('.stars')?.addEventListener('mouseleave', () => updateStars(s.dataset.group));
+  });
+  function updateStars(g) {
+    document.querySelectorAll(`.star[data-group="${g}"]`).forEach(x => {
+      const on = parseInt(x.dataset.val) <= starRatings[g];
+      x.querySelector('.s-icon').style.color = on ? 'var(--gold)' : 'var(--cream2)';
+      x.classList.toggle('active', on);
+    });
+  }
+
+  document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('.opt').classList.toggle('selected', cb.checked);
+      if(cb.value==='Other (purpose)'){ document.getElementById('purposeOtherSub').classList.toggle('show',cb.checked); if(!cb.checked) document.getElementById('purposeOtherText').value=''; }
+      if(cb.name==='channel'){
+        document.getElementById('snsSub').classList.toggle('show', !!document.querySelector('input[name="channel"][value="SNS"]:checked'));
+        document.getElementById('commSub').classList.toggle('show', !!document.querySelector('input[name="channel"][value="Community / review"]:checked'));
+        document.getElementById('channelOtherSub').classList.toggle('show', !!document.querySelector('input[name="channel"][value="Other (channel)"]:checked'));
+      }
+      hideErr('err-purpose'); hideErr('err-purposeOther'); hideErr('err-channel'); hideErr('err-channelDetail');
+    });
+  });
+
+  document.querySelectorAll('input[name="firstVisit"]').forEach(r => {
+    r.addEventListener('change', () => { document.querySelectorAll('input[name="firstVisit"]').forEach(i=>i.closest('.opt').classList.remove('selected')); r.closest('.opt').classList.add('selected'); hideErr('err-firstVisit'); });
+  });
+
+  document.querySelectorAll('input[name="nps"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll('input[name="nps"]').forEach(i=>i.closest('.opt').classList.remove('selected'));
+      r.closest('.opt').classList.add('selected');
+      document.getElementById('noReasonSub').classList.toggle('show', r.value==='No');
+      if(r.value!=='No') document.getElementById('noReasonText').value='';
+      hideErr('err-nps'); hideErr('err-noReason');
+    });
+  });
+
+  function showErr(id){ const el=document.getElementById(id); if(el){ el.classList.add('show'); el.scrollIntoView({behavior:'smooth',block:'center'}); } }
+  function hideErr(id){ const el=document.getElementById(id); if(el) el.classList.remove('show'); }
+
+  function collectData() {
+    const purposes = [...document.querySelectorAll('input[name="purpose"]:checked')].map(c => {
+      if(c.value==='Other (purpose)'){ const t=document.getElementById('purposeOtherText').value.trim(); return t?`Other(${t})`:'Other'; }
+      return c.value;
+    }).join(', ') || '-';
+    const channels = [...document.querySelectorAll('input[name="channel"]:checked')].map(c => {
+      if(c.value==='SNS'){ const t=document.getElementById('snsText').value.trim(); return t?`SNS(${t})`:'SNS'; }
+      if(c.value==='Community / review'){ const t=document.getElementById('commText').value.trim(); return t?`Community(${t})`:'Community'; }
+      if(c.value==='Other (channel)'){ const t=document.getElementById('channelOtherText').value.trim(); return t?`Other(${t})`:'Other'; }
+      return c.value;
+    }).join(', ') || '-';
+    const npsVal = document.querySelector('input[name="nps"]:checked')?.value || '-';
+    const npsReason = npsVal==='No' ? document.getElementById('noReasonText').value.trim() : '';
+    return {
+      지점: '홍대점',
+      제출시각: new Date().toLocaleString('ko-KR'),
+      Q1_첫방문: document.querySelector('input[name="firstVisit"]:checked')?.value||'-',
+      Q2_방문목적: purposes,
+      Q3_전반적경험: starRatings.overall+'점',
+      Q4_직원친절도: starRatings.staff+'점',
+      Q5_시설환경: starRatings.facility+'점',
+      Q6_가격대비: starRatings.value+'점',
+      Q7_유입경로: channels,
+      Q8_추천의향: npsReason ? `${npsVal}(${npsReason})` : npsVal,
+      Q9_좋았던점: document.getElementById('loveMost').value.trim()||'-',
+      Q10_개선사항: document.getElementById('improve').value.trim()||'-',
+    };
+  }
+
+  function validateStep(s){
+    let ok=true;
+    if(s===1){
+      if(!document.querySelector('input[name="firstVisit"]:checked')){ showErr('err-firstVisit'); ok=false; } else hideErr('err-firstVisit');
+      if(!document.querySelectorAll('input[name="purpose"]:checked').length){ showErr('err-purpose'); ok=false; } else hideErr('err-purpose');
+      const oth=document.querySelector('input[name="purpose"][value="Other (purpose)"]');
+      if(oth?.checked&&!document.getElementById('purposeOtherText').value.trim()){ showErr('err-purposeOther'); ok=false; } else hideErr('err-purposeOther');
+    }
+    if(s===2){ ['overall','staff','facility','value'].forEach(g=>{ if(!starRatings[g]){ showErr('err-'+g); ok=false; } else hideErr('err-'+g); }); }
+    if(s===3){
+      if(!document.querySelectorAll('input[name="channel"]:checked').length){ showErr('err-channel'); ok=false; } else {
+        hideErr('err-channel');
+        const snsCb=document.querySelector('input[name="channel"][value="SNS"]');
+        const commCb=document.querySelector('input[name="channel"][value="Community / review"]');
+        const othCb=document.querySelector('input[name="channel"][value="Other (channel)"]');
+        if((snsCb?.checked&&!document.getElementById('snsText').value.trim())||(commCb?.checked&&!document.getElementById('commText').value.trim())||(othCb?.checked&&!document.getElementById('channelOtherText').value.trim())){ showErr('err-channelDetail'); ok=false; } else hideErr('err-channelDetail');
+      }
+      if(!document.querySelector('input[name="nps"]:checked')){ showErr('err-nps'); ok=false; } else {
+        hideErr('err-nps');
+        if(document.querySelector('input[name="nps"]:checked').value==='No'&&!document.getElementById('noReasonText').value.trim()){ showErr('err-noReason'); ok=false; } else hideErr('err-noReason');
+      }
+    }
+    if(s===4){
+      if(!document.getElementById('loveMost').value.trim()){ showErr('err-loveMost'); ok=false; } else hideErr('err-loveMost');
+      if(!document.getElementById('improve').value.trim()){ showErr('err-improve'); ok=false; } else hideErr('err-improve');
+    }
+    return ok;
+  }
+
+  function submitSurvey(){
+    if(!validateStep(4)) return;
+    const data = collectData();
+    const params = new URLSearchParams(data);
+    const cbName = 'cb_' + Date.now();
+    window[cbName] = function(res) {
+      delete window[cbName];
+      document.body.removeChild(script);
+    };
+    params.append('callback', cbName);
+    const script = document.createElement('script');
+    script.src = SHEET_URL + '?' + params.toString();
+    document.body.appendChild(script);
+    setStep('Done');
+  }
+
+  function setStep(n){
+    document.querySelectorAll('.step').forEach(s=>s.classList.add('hidden'));
+    document.getElementById('step'+(n==='Done'?'Done':n)).classList.remove('hidden');
+    if(n!=='Done'){
+      const pct=Math.round(n/4*100);
+      document.getElementById('progressFill').style.width=pct+'%';
+      document.getElementById('stepLabel').textContent=`STEP ${n} OF 4`;
+      document.getElementById('pctLabel').textContent=pct+'%';
+    } else {
+      document.getElementById('progressFill').style.width='100%';
+      document.getElementById('stepLabel').textContent='COMPLETE';
+      document.getElementById('pctLabel').textContent='100%';
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function nextStep(cur){ if(validateStep(cur)) setStep(cur+1); }
+  function prevStep(cur){ setStep(cur-1); }
+</script>
+</body>
+</html>
